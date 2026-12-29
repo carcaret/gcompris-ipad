@@ -1,5 +1,6 @@
-# Prepara los datos en Linux y compila la app sin firmar en macOS, a la vez para el iPad y para el
-# simulador (con capturas). La firma y la instalación las hará el NAS (ios-signer).
+# Prepara los datos en Linux y compila la app sin firmar en macOS. En master la publica como release
+# "latest", que el NAS (ios-signer) firma e instala en el iPad; en las PR, además, la compila para el
+# simulador y saca capturas.
 name: build
 
 on:
@@ -56,7 +57,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: [iphoneos, iphonesimulator]
+        # El simulador, solo en las PR: en las máquinas de GitHub se queda colgado a menudo.
+        sdk: ${{ fromJSON(github.event_name == 'pull_request' && '["iphoneos", "iphonesimulator"]' || '["iphoneos"]') }}
     steps:
       - uses: actions/checkout@v4
       - name: Qt para macOS (herramientas)
@@ -91,13 +93,31 @@ jobs:
           mkdir Payload
           cp -R build-iphoneos/GCompris.app Payload/
           zip -qr GCompris.ipa Payload
+          shasum -a 256 GCompris.ipa > GCompris.ipa.sha256
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: app-${{ matrix.sdk }}
           path: |
             GCompris.ipa
+            GCompris.ipa.sha256
             shots
             build-*/xcodebuild.log
           if-no-files-found: ignore
           retention-days: 7
+
+  publish:
+    needs: app
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-iphoneos
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci-publish.sh
