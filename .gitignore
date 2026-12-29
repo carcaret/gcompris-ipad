@@ -1,0 +1,5 @@
+/upstream/
+/build*/
+/data/
+/Payload/
+*.ipa

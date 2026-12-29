@@ -1,0 +1,17 @@
+// El config.h de GCompris (upstream/src/core/config.h.in) para iOS.
+#ifndef GCOMPRIS_CONFIG_H
+#define GCOMPRIS_CONFIG_H
+
+#include <qglobal.h>
+
+#define VERSION "@GCOMPRIS_VERSION@"
+#define VERSION_CODE @GCOMPRIS_VERSION_CODE@
+#define GCOMPRIS_DATA_FOLDER "."   // los datos van en la raíz del .app
+#define GCOMPRIS_APPLICATION_NAME "gcompris-qt"
+#define COMPRESSED_AUDIO "aac"
+#define DOWNLOAD_ALLOWED "ON"
+#define BUILD_DATE "@BUILD_DATE@"
+#define GRAPHICAL_RENDERER "auto"
+#define WITH_RCC
+
+#endif

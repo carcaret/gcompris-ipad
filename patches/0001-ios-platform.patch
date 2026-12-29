@@ -1,0 +1,31 @@
+diff --git a/src/core/ApplicationInfo.cpp b/src/core/ApplicationInfo.cpp
+index 4c3e3f8..297959d 100644
+--- a/src/core/ApplicationInfo.cpp
++++ b/src/core/ApplicationInfo.cpp
+@@ -45,12 +45,13 @@ ApplicationInfo::ApplicationInfo(QObject *parent) :
+     m_platform = UbuntuTouchOS;
+ #elif defined(Q_OS_MACOS)
+     m_platform = MacOSX;
++#elif defined(Q_OS_IOS)
++    // Before Linux/Unix, as iOS is also a Unix
++    m_platform = Ios;
+ #elif (defined(Q_OS_LINUX) || defined(Q_OS_UNIX))
+     m_platform = Linux;
+ #elif defined(Q_OS_WIN)
+     m_platform = Windows;
+-#elif defined(Q_OS_IOS)
+-    m_platform = Ios;
+ #elif defined(Q_OS_BLACKBERRY)
+     m_platform = Blackberry;
+ #else // default is Linux
+@@ -251,6 +252,10 @@ void ApplicationInfo::setBox2DInstalled()
+             }
+         }
+     }
++#if defined(Q_OS_IOS)
++    // Linked statically and registered at startup (ios/box2d.cpp): there is no folder to look for
++    box2dInstalled = true;
++#endif
+     m_isBox2DInstalled = box2dInstalled;
+     Q_EMIT isBox2DInstalledChanged();
+ }

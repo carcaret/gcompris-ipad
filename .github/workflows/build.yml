@@ -1,0 +1,101 @@
+# Prepara los datos en Linux y compila la app sin firmar en macOS, a la vez para el iPad y para el
+# simulador (con capturas). La firma y la instalación las hará el NAS (ios-signer).
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: 6.8.3
+  QT_MODULES: qtmultimedia qtsensors qtcharts
+
+jobs:
+  data:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: data-${{ hashFiles('upstream.env', 'patches/**', 'scripts/fetch-upstream.sh', 'scripts/build-data.sh') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          modules: ${{ env.QT_MODULES }}
+          cache: true
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y --no-install-recommends ninja-build gettext ffmpeg librsvg2-bin
+          scripts/fetch-upstream.sh
+          scripts/build-data.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data
+          path: data
+          compression-level: 0
+          retention-days: 3
+
+  app:
+    needs: data
+    # macos-15 por Xcode 16.4: con los SDK nuevos iOS exige escenas (UIScene), que Qt 6.8 no usa.
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [iphoneos, iphonesimulator]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Qt para macOS (herramientas)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          modules: ${{ env.QT_MODULES }}
+          cache: true
+      - name: Qt para iOS
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          target: ios
+          modules: ${{ env.QT_MODULES }}
+          cache: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: data
+          path: data
+      - run: scripts/fetch-upstream.sh
+      - name: Compilar
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: scripts/build-app.sh ${{ matrix.sdk }}
+      - name: Capturas en el simulador
+        if: matrix.sdk == 'iphonesimulator'
+        timeout-minutes: 12
+        run: scripts/simulator-shots.sh
+      - name: Empaquetar .ipa
+        if: matrix.sdk == 'iphoneos'
+        run: |
+          mkdir Payload
+          cp -R build-iphoneos/GCompris.app Payload/
+          zip -qr GCompris.ipa Payload
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.sdk }}
+          path: |
+            GCompris.ipa
+            shots
+            build-*/xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7
