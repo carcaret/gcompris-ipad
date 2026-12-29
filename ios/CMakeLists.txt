@@ -37,7 +37,7 @@ configure_file(config.h.in ${CMAKE_BINARY_DIR}/generated/config.h @ONLY)
 file(GLOB_RECURSE BOX2D_SOURCES ${UPSTREAM}/external/qml-box2d/Box2D/*.cpp)
 file(GLOB QML_BOX2D_SOURCES ${UPSTREAM}/external/qml-box2d/*.cpp ${UPSTREAM}/external/qml-box2d/*.h)
 add_library(box2d STATIC ${BOX2D_SOURCES} ${QML_BOX2D_SOURCES})
-target_include_directories(box2d PUBLIC ${UPSTREAM}/external/qml-box2d)
+target_include_directories(box2d PUBLIC ${UPSTREAM}/external/qml-box2d ${UPSTREAM}/external/qml-box2d/Box2D)
 target_compile_definitions(box2d PRIVATE QT_STATICPLUGIN)
 target_link_libraries(box2d PUBLIC Qt6::Core Qt6::Qml Qt6::Quick)
 
