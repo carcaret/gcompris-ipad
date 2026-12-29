@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 sdk=$1
 case $sdk in
   iphoneos) arch=arm64 ;;
-  iphonesimulator) arch=x86_64 ;;   # Qt no trae simulador para arm64: va con Rosetta
+  iphonesimulator) arch=x86_64 ;;   # Qt no trae simulador para arm64
   *) echo "SDK desconocido: $sdk" >&2; exit 1 ;;
 esac
 build=build-$sdk

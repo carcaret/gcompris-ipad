@@ -50,7 +50,9 @@ jobs:
   app:
     needs: data
     # macos-15 por Xcode 16.4: con los SDK nuevos iOS exige escenas (UIScene), que Qt 6.8 no usa.
-    runs-on: macos-15
+    # Intel porque las de chip Apple se quedan sin sitio (2026-12-29: dos runs cancelados a los 15
+    # minutos en cola) y porque el simulador de Qt es x86_64.
+    runs-on: macos-15-intel
     strategy:
       fail-fast: false
       matrix:
