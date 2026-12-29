@@ -20,6 +20,21 @@ env:
   QT_MODULES: qtmultimedia qtsensors qtcharts
 
 jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          modules: ${{ env.QT_MODULES }}
+          cache: true
+      - run: scripts/fetch-upstream.sh
+      - run: |
+          cmake -S tests -B build-tests
+          cmake --build build-tests --parallel
+          ctest --test-dir build-tests --output-on-failure
+
   data:
     runs-on: ubuntu-24.04
     steps:
@@ -107,7 +122,7 @@ jobs:
           retention-days: 7
 
   publish:
-    needs: app
+    needs: [tests, app]
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     permissions:

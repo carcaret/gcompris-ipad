@@ -49,10 +49,15 @@ list(FILTER CORE_SOURCES EXCLUDE REGEX "ApplicationAndroid")
 qt_add_executable(gcompris MACOSX_BUNDLE
   ${CORE_SOURCES}
   box2d.cpp
+  games/GameFilter.cpp
+  games/GameFilter.h
+  games/register.cpp
   ${DATA}/Assets.xcassets)
 set_source_files_properties(${DATA}/Assets.xcassets PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
-target_include_directories(gcompris PRIVATE ${CMAKE_BINARY_DIR}/generated ${CORE})
+qt_add_resources(gcompris games PREFIX /games BASE games FILES games/ages.txt games/GameList.qml)
+
+target_include_directories(gcompris PRIVATE ${CMAKE_BINARY_DIR}/generated ${CORE} games)
 target_compile_definitions(gcompris PRIVATE
   QT_USE_QSTRINGBUILDER QT_NO_CAST_TO_ASCII QT_NO_URL_CAST_FROM_STRING QT_NO_KEYWORDS QT_NO_FOREACH)
 target_link_libraries(gcompris PRIVATE box2d

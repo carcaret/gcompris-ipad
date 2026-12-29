@@ -1,0 +1,84 @@
+diff --git a/src/activities/menu/ConfigurationItem.qml b/src/activities/menu/ConfigurationItem.qml
+index bc6a600..2479530 100644
+--- a/src/activities/menu/ConfigurationItem.qml
++++ b/src/activities/menu/ConfigurationItem.qml
+@@ -101,6 +101,17 @@ Item {
+             }
+         }
+ 
++        GCButton {
++            id: gameListButton
++            height: GCStyle.smallButtonHeight
++            width: dialogConfig.contentWidth
++            text: "Juegos"
++            onClicked: {
++                dialogConfig.visible = false
++                gameList.item.visible = true
++            }
++        }
++
+         GCComboBox {
+             id: languageBox
+             model: dialogConfig.languages
+diff --git a/src/activities/menu/Menu.qml b/src/activities/menu/Menu.qml
+index e242f50..eae533f 100644
+--- a/src/activities/menu/Menu.qml
++++ b/src/activities/menu/Menu.qml
+@@ -1129,6 +1129,20 @@ ActivityBase {
+                 }
+             }
+ 
++            Loader {
++                id: gameList
++                anchors.fill: parent
++                z: 10000
++                source: "qrc:/games/GameList.qml"
++                Connections {
++                    target: gameList.item
++                    function onClose() {
++                        gameList.item.visible = false
++                        dialogActivityConfig.configItem.visible = true
++                    }
++                }
++            }
++
+             ServerConfigPage {
+                 id: serverConfigPage
+                 onClose: {
+diff --git a/src/core/ActivityInfoTree.cpp b/src/core/ActivityInfoTree.cpp
+index 8103185..fb16c08 100644
+--- a/src/core/ActivityInfoTree.cpp
++++ b/src/core/ActivityInfoTree.cpp
+@@ -9,6 +9,7 @@
+  */
+ #include "ActivityInfoTree.h"
+ #include "ApplicationInfo.h"
++#include "GameFilter.h"
+ #include "File.h"
+ 
+ #include <QDir>
+@@ -188,7 +189,9 @@ void ActivityInfoTree::filterByDifficulty(quint32 levelMin, quint32 levelMax)
+ 
+ void ActivityInfoTree::filterEnabledActivities(bool emitChanged)
+ {
+-    m_menuTree.removeIf([](const ActivityInfo *activity) { return !activity->enabled(); });
++    m_menuTree.removeIf([](const ActivityInfo *activity) {
++        return !activity->enabled() || !GameFilter::instance()->isVisible(activity->name());
++    });
+     if (emitChanged)
+         Q_EMIT menuTreeChanged();
+ }
+diff --git a/src/core/main.qml b/src/core/main.qml
+index 7aac17e..23055fa 100644
+--- a/src/core/main.qml
++++ b/src/core/main.qml
+@@ -373,7 +373,8 @@ Window {
+                             "", null,
+                             function() {
+                                 pageView.currentItem.focus = true;
+-                                if(ApplicationInfo.isDownloadAllowed) {
++                                if(ApplicationInfo.isDownloadAllowed &&
++                                   !(voicesDownloaded && wordSetDownloaded && musicDownloaded)) {
+                                     initialAssetsDownload();
+                                 }
+                             }
