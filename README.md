@@ -8,7 +8,7 @@ original (`upstream.env`). No tiene relación con el proyecto GCompris ni con KD
 
 ## Qué cambia respecto al original
 
-- **Ajustes > Juegos**: el rango de edad y la lista de juegos, para mostrar u ocultar cada uno. Lo que
+- **Ajustes > Juegos**, con un PIN que se elige la primera vez: el rango de edad y la lista de juegos, para mostrar u ocultar cada uno. Lo que
   se elige a mano manda sobre la edad. De entrada salen los de 6 a 10 años.
 - No pregunta al empezar si descargar voces, imágenes y música cuando ya van dentro de la app.
 
@@ -17,7 +17,7 @@ original (`upstream.env`). No tiene relación con el proyecto GCompris ni con KD
 - `scripts/fetch-upstream.sh`: descarga GCompris en `upstream/` y aplica `patches/`.
 - `scripts/build-data.sh` (Linux): actividades, traducciones, voces en español e inglés e icono, en `data/`.
 - `scripts/build-app.sh iphoneos|iphonesimulator` (macOS): la app sin firmar, con el CMake de `ios/`.
-- `ios/games/`: el filtro de juegos (`GameFilter`), su página (`GameList.qml`) y las edades (`ages.txt`, una
+- `ios/games/`: el filtro de juegos (`GameFilter`), su PIN (`GamePin`), su página (`GameList.qml`) y las edades (`ages.txt`, una
   estimación: GCompris solo da dificultad). `patches/0002-game-filter.patch` lo engancha en el menú y
   los ajustes. Al subir de versión, `tests/` falla si alguna actividad nueva no tiene edad.
 - `scripts/simulator-shots.sh`: la arranca en un iPad simulado y saca capturas.

@@ -51,11 +51,14 @@ qt_add_executable(gcompris MACOSX_BUNDLE
   box2d.cpp
   games/GameFilter.cpp
   games/GameFilter.h
+  games/GamePin.cpp
+  games/GamePin.h
   games/register.cpp
   ${DATA}/Assets.xcassets)
 set_source_files_properties(${DATA}/Assets.xcassets PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
-qt_add_resources(gcompris games PREFIX /games BASE games FILES games/ages.txt games/GameList.qml)
+qt_add_resources(gcompris games PREFIX /games BASE games FILES
+  games/ages.txt games/GameList.qml games/PinPad.qml)
 
 target_include_directories(gcompris PRIVATE ${CMAKE_BINARY_DIR}/generated ${CORE} games)
 target_compile_definitions(gcompris PRIVATE

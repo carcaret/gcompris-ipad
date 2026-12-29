@@ -21,6 +21,8 @@ public:
 
     /// El de la app, con su tabla y sus ajustes.
     static GameFilter *instance();
+    /// Donde guarda la app lo elegido en Ajustes > Juegos.
+    static QString settingsFile();
 
     int minAge() const;
     int maxAge() const;

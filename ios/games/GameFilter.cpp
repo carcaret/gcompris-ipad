@@ -32,9 +32,13 @@ GameFilter::GameFilter(const QString &agesFile, const QString &settingsFile, QOb
 
 GameFilter *GameFilter::instance()
 {
-    static GameFilter filter(u":/games/ages.txt"_s,
-                             QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + u"/games.conf"_s);
+    static GameFilter filter(u":/games/ages.txt"_s, settingsFile());
     return &filter;
+}
+
+QString GameFilter::settingsFile()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + u"/games.conf"_s;
 }
 
 void GameFilter::loadAges(const QString &agesFile)

@@ -1,4 +1,4 @@
-// Página de los ajustes: el rango de edad y la lista de juegos, para mostrar u ocultar cada uno.
+// Página de los ajustes, con PIN: el rango de edad y los juegos, para mostrar u ocultar cada uno.
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 import QtQuick
@@ -21,7 +21,12 @@ Rectangle {
 
     // Al abrirla y no antes: los títulos dependen del idioma elegido.
     property var games: []
-    onVisibleChanged: if(visible) games = sortedGames()
+    property bool unlocked: false
+    onVisibleChanged: {
+        unlocked = false;
+        if(visible)
+            games = sortedGames();
+    }
 
     function sortedGames(): var {
         var list = [];
@@ -58,7 +63,7 @@ Rectangle {
 
         GCButtonCancel {
             id: cancel
-            apply: true
+            apply: page.unlocked
             anchors.top: undefined
             anchors.verticalCenter: parent.verticalCenter
             anchors.margins: GCStyle.tinyMargins
@@ -81,8 +86,15 @@ Rectangle {
         border.color: GCStyle.whiteBorder
         border.width: GCStyle.midBorder
 
+        PinPad {
+            anchors.centerIn: parent
+            visible: !page.unlocked
+            onAccepted: page.unlocked = true
+        }
+
         GCText {
             id: ageLabel
+            visible: page.unlocked
             anchors {
                 top: parent.top
                 horizontalCenter: parent.horizontalCenter
@@ -94,6 +106,7 @@ Rectangle {
 
         GCRangeSlider {
             id: ageSlider
+            visible: page.unlocked
             anchors {
                 top: ageLabel.bottom
                 horizontalCenter: parent.horizontalCenter
@@ -109,6 +122,7 @@ Rectangle {
 
         GridView {
             id: grid
+            visible: page.unlocked
             anchors {
                 top: ageSlider.bottom
                 bottom: parent.bottom

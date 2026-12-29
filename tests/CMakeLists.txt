@@ -11,10 +11,15 @@ set(ROOT ${CMAKE_SOURCE_DIR}/..)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Test)
 enable_testing()
 
-add_executable(tst_gamefilter tst_gamefilter.cpp ${ROOT}/ios/games/GameFilter.cpp ${ROOT}/ios/games/GameFilter.h)
-target_include_directories(tst_gamefilter PRIVATE ${ROOT}/ios/games)
-target_compile_definitions(tst_gamefilter PRIVATE
-  AGES_FILE="${ROOT}/ios/games/ages.txt"
-  ACTIVITIES_FILE="${ROOT}/upstream/src/activities/activities.txt")
-target_link_libraries(tst_gamefilter PRIVATE Qt6::Core Qt6::Test)
-add_test(NAME gamefilter COMMAND tst_gamefilter)
+foreach(name GameFilter GamePin)
+  string(TOLOWER ${name} test)
+  add_executable(tst_${test} tst_${test}.cpp
+    ${ROOT}/ios/games/GameFilter.cpp ${ROOT}/ios/games/GameFilter.h
+    ${ROOT}/ios/games/GamePin.cpp ${ROOT}/ios/games/GamePin.h)
+  target_include_directories(tst_${test} PRIVATE ${ROOT}/ios/games)
+  target_compile_definitions(tst_${test} PRIVATE
+    AGES_FILE="${ROOT}/ios/games/ages.txt"
+    ACTIVITIES_FILE="${ROOT}/upstream/src/activities/activities.txt")
+  target_link_libraries(tst_${test} PRIVATE Qt6::Core Qt6::Test)
+  add_test(NAME ${test} COMMAND tst_${test})
+endforeach()
